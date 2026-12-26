@@ -6,10 +6,13 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\ObatController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\RiwayatPendaftaranController;
+use App\Http\Controllers\PasswordController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,6 +25,10 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+});
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
@@ -31,6 +38,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
      Route::resource('dokter', DokterController::class);   
      Route::resource('pasien', PasienController::class); 
      Route::resource('obat', ObatController::class)->except('show');
+     Route::get('/exports/{type}/excel', [ExportController::class, 'excel'])->name('admin.exports.excel');
+     Route::get('/exports/{type}/pdf', [ExportController::class, 'pdf'])->name('admin.exports.pdf');
 });
 
 
@@ -59,4 +68,9 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    Route::get('/riwayat-pendaftaran', [RiwayatPendaftaranController::class, 'index'])
+        ->name('pasien.riwayat-pendaftaran.index');
+    Route::get('/riwayat-pendaftaran/{id}', [RiwayatPendaftaranController::class, 'show'])
+        ->name('pasien.riwayat-pendaftaran.show');
 });

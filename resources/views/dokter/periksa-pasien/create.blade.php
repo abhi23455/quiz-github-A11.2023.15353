@@ -31,7 +31,7 @@
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
                                 data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }} (Stok: {{ $obat->stok }})
                             </option>
                         @endforeach
                     </select>

@@ -54,6 +54,17 @@
                     @enderror
                 </div>
 
+                <div class="form-control mb-5">
+                    <label class="label pb-1">
+                        <span class="text-sm font-semibold text-gray-700">Stok <span class="text-red-500">*</span></span>
+                    </label>
+                    <input type="number" name="stok" value="{{ old('stok', 0) }}" min="0" max="4294967295"
+                        class="input input-bordered w-full rounded-lg text-sm @error('stok') input-error @enderror" required>
+                    @error('stok')
+                    <label class="label pt-1"><span class="label-text-alt text-red-500">{{ $message }}</span></label>
+                    @enderror
+                </div>
+
                 {{-- Harga --}}
                 <div class="form-control mb-6">
                     <label class="label pb-1">

@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\DaftarPoli;
 use App\Models\JadwalPeriksa;
 use App\Models\Obat;
+use App\Models\Periksa;
 use App\Models\Poli;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,21 +27,70 @@ class PoliklinikFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Pendaftaran Poli');
 
-        $this->actingAs($pasien)
-            ->post(route('pasien.daftar.submit'), [
-                'id_pasien' => $dokter->id,
-                'id_poli' => $dokter->id_poli,
-                'id_jadwal' => $jadwal->id,
-                'keluhan' => 'Demam',
-            ])
-            ->assertRedirect();
+        Carbon::setTestNow('2026-12-09 07:00:00');
+        try {
+            $this->actingAs($pasien)
+                ->post(route('pasien.daftar.submit'), [
+                    'id_pasien' => $dokter->id,
+                    'id_poli' => $dokter->id_poli,
+                    'id_jadwal' => $jadwal->id,
+                    'keluhan' => 'Demam',
+                ])
+                ->assertRedirect();
 
-        $this->assertDatabaseHas('daftar_poli', [
-            'id_pasien' => $pasien->id,
-            'id_jadwal' => $jadwal->id,
-            'keluhan' => 'Demam',
-            'no_antrian' => 1,
+            $this->assertDatabaseHas('daftar_poli', [
+                'id_pasien' => $pasien->id,
+                'id_jadwal' => $jadwal->id,
+                'tanggal_jadwal' => '2026-12-14',
+                'keluhan' => 'Demam',
+                'no_antrian' => 1,
+            ]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_registration_uses_today_before_the_schedule_starts_and_next_week_after_it_starts(): void
+    {
+        [, , $jadwal] = $this->buatKlinik();
+        $pasienHariIni = User::where('role', 'pasien')->firstOrFail();
+        $pasienMingguDepan = User::create([
+            'nama' => 'Pasien Minggu Depan',
+            'email' => 'minggu-depan@example.com',
+            'password' => 'password',
+            'role' => 'pasien',
         ]);
+
+        try {
+            Carbon::setTestNow('2026-12-14 07:59:59');
+            $this->actingAs($pasienHariIni)
+                ->post(route('pasien.daftar.submit'), [
+                    'id_poli' => $jadwal->dokter->id_poli,
+                    'id_jadwal' => $jadwal->id,
+                ])
+                ->assertRedirect();
+
+            $this->assertDatabaseHas('daftar_poli', [
+                'id_pasien' => $pasienHariIni->id,
+                'tanggal_jadwal' => '2026-12-14',
+            ]);
+
+            Carbon::setTestNow('2026-12-14 08:00:00');
+            $this->actingAs($pasienMingguDepan)
+                ->post(route('pasien.daftar.submit'), [
+                    'id_poli' => $jadwal->dokter->id_poli,
+                    'id_jadwal' => $jadwal->id,
+                ])
+                ->assertRedirect();
+
+            $this->assertDatabaseHas('daftar_poli', [
+                'id_pasien' => $pasienMingguDepan->id,
+                'tanggal_jadwal' => '2026-12-21',
+                'no_antrian' => 1,
+            ]);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_patient_record_number_is_generated_and_backfilled_for_existing_patients(): void
@@ -123,7 +174,7 @@ class PoliklinikFlowTest extends TestCase
             ->assertSee('Istirahat cukup')
             ->assertSee('Riwayat Pasien');
 
-        $periksa = \App\Models\Periksa::firstOrFail();
+        $periksa = Periksa::firstOrFail();
         $this->get(route('riwayat-pasien.show', $periksa->id))
             ->assertOk()
             ->assertSee('Paracetamol')

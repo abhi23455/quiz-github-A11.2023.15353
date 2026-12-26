@@ -6,11 +6,13 @@
             Data Dokter
         </h2>
 
-        <a href="{{ route('dokter.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b]
-                  text-white border-none rounded-lg px-5">
-            <i class="fas fa-plus"></i>
-            Tambah Dokter
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.exports.excel', 'dokter') }}" class="btn btn-sm bg-emerald-600 text-white">Excel</a>
+            <a href="{{ route('admin.exports.pdf', 'dokter') }}" class="btn btn-sm bg-red-600 text-white">PDF</a>
+            <a href="{{ route('dokter.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5">
+                <i class="fas fa-plus"></i> Tambah Dokter
+            </a>
+        </div>
     </div>
 
     {{-- Alert Success --}}

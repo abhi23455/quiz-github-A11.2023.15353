@@ -10,22 +10,23 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if(auth()->user()->role === 'admin')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif(auth()->user()->role === 'dokter')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif(auth()->user()->role === 'pasien')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
                 </span>
                 @endif
+
             </div>
         </div>
     </div>
@@ -42,7 +43,7 @@
 
 
         {{-- ================= ADMIN ================= --}}
-        @if(request()->is('admin*'))
+        @if(auth()->user()->role === 'admin')
 
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">
             Menu Admin
@@ -85,7 +86,7 @@
 
 
         {{-- ================= PASIEN ================= --}}
-        @if(request()->is('pasien*'))
+        @if(auth()->user()->role === 'pasien')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Pasien
@@ -110,7 +111,7 @@
 
 
        {{-- ================ DOKTER ================ --}}
-@if(request()->is('dokter*'))
+@if(auth()->user()->role === 'dokter')
 
 <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mt-6">
     Menu Dokter
@@ -144,6 +145,22 @@
 
 </div>
         @endif
+
+        <div class="mt-6 border-t border-white/10 pt-4">
+            <a href="{{ route('password.edit') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('password.*') ? $active : $inactive }}">
+                <i class="fas fa-key w-4 text-center"></i>
+                Ganti Password
+            </a>
+
+            @if(auth()->user()->role === 'pasien')
+            <a href="{{ route('pasien.riwayat-pendaftaran.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.riwayat-pendaftaran.*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pendaftaran
+            </a>
+            @endif
+        </div>
 
     </div>
 

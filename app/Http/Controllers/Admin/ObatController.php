@@ -25,8 +25,10 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['required', 'string', 'max:35'],
+            'stok' => ['sometimes', 'required', 'integer', 'min:0', 'max:4294967295'],
             'harga' => ['required', 'integer', 'min:0', 'max:2147483647'],
         ]);
+        $validated['stok'] ??= 0;
 
         Obat::create($validated);
 
@@ -48,6 +50,7 @@ class ObatController extends Controller
         $validated = $request->validate([
             'nama_obat' => ['required', 'string', 'max:255'],
             'kemasan' => ['required', 'string', 'max:35'],
+            'stok' => ['sometimes', 'required', 'integer', 'min:0', 'max:4294967295'],
             'harga' => ['required', 'integer', 'min:0', 'max:2147483647'],
         ]);
 
